@@ -18,7 +18,7 @@ function createTestStore(sessionId: string, session: SessionState) {
     sessions: new Map([[sessionId, session]]),
     viewedSessionId: null,
     nextSessionNumber: 1,
-    ...createMessageSlice(set as never, get as never),
+    ...createMessageSlice(set, get as never),
   }));
 }
 
@@ -65,7 +65,7 @@ describe('messageSlice.resetProjectState', () => {
     type FullState = ReturnType<typeof createInitialChatState> & MessageActions;
     const store = createStore<FullState>()((set, get) => ({
       ...createInitialChatState(),
-      ...createMessageSlice(set as never, get as never),
+      ...createMessageSlice(set, get as never),
     }));
 
     store.setState({

@@ -16,7 +16,7 @@ function createTestStore(sessionId: string, session: SessionState) {
   return createStore<TestState>()((set, get) => ({
     sessions: new Map([[sessionId, session]]),
     viewedSessionId: null,
-    ...createStreamingSlice(set as never, get as never),
+    ...createStreamingSlice(set, get as never),
   }));
 }
 
@@ -426,7 +426,7 @@ describe('streamingSlice per-session background buffering', () => {
         [sessionB, { ...base, isStreaming: true }],
       ]),
       viewedSessionId: null,
-      ...createStreamingSlice(set as never, get as never),
+      ...createStreamingSlice(set, get as never),
     }));
 
     vi.useFakeTimers();

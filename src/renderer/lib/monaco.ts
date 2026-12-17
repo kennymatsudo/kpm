@@ -4,12 +4,13 @@ import * as monaco from 'monaco-editor';
 // package's public subpaths — the old `monaco-editor/esm/vs/...` deep paths no
 // longer resolve. The `?worker` suffix is Vite's worker-constructor import: it
 // synthesizes the default export that the module itself does not declare.
-// eslint-disable-next-line import-x/default
+/* eslint-disable import-x/default */
 import editorWorker from 'monaco-editor/editor/editor.worker.js?worker';
 import jsonWorker from 'monaco-editor/language/json/json.worker.js?worker';
 import cssWorker from 'monaco-editor/language/css/css.worker.js?worker';
 import htmlWorker from 'monaco-editor/language/html/html.worker.js?worker';
 import tsWorker from 'monaco-editor/language/typescript/ts.worker.js?worker';
+/* eslint-enable import-x/default */
 
 declare global {
   interface Window {

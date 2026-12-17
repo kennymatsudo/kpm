@@ -45,6 +45,15 @@ export function summarizeThreadItem(item: ThreadItem): string {
       return truncateCodexText(item.message);
     case 'agent_message':
       return truncateCodexText(item.text);
+    case 'tool_call':
+      return `Tool ${item.tool}`;
+    case 'collab_tool_call':
+      return `Agent ${item.tool}`;
+    case 'function_call_output':
+      return `Result ${item.name}`;
+    case 'sub_agent_activity':
+      return `Sub-agent ${item.kind}`;
+    case 'hook_prompt':
     case 'reasoning':
       return item.type;
   }

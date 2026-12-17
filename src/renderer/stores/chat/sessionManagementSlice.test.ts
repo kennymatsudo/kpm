@@ -34,8 +34,8 @@ function createTestStore(
     viewedSessionId: 'session-a',
     nextSessionNumber: 3,
     startNewChatSession,
-    ...createSessionManagementSlice(set as never, get as never),
-    ...createStreamingSlice(set as never, get as never),
+    ...createSessionManagementSlice(set, get as never),
+    ...createStreamingSlice(set, get as never),
   }));
 }
 
@@ -186,9 +186,9 @@ describe('chat titles on screen', () => {
       viewedSessionId: 'session-a',
       nextSessionNumber: 3,
       startNewChatSession: vi.fn(() => 'session-new'),
-      ...createSessionManagementSlice(set as never, get as never),
-      ...createStreamingSlice(set as never, get as never),
-      ...createMessageSlice(set as never, get as never),
+      ...createSessionManagementSlice(set, get as never),
+      ...createStreamingSlice(set, get as never),
+      ...createMessageSlice(set, get as never),
     }));
   }
 

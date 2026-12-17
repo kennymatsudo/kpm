@@ -245,6 +245,7 @@ const TERMINAL_REASON_MESSAGES: Record<TerminalReason, string | null> = {
   api_error: 'Response stopped due to an API error. Send another message to retry.',
   malformed_tool_use_exhausted: "Response stopped: Claude's tool call could not be read, even after a retry. Send another message to retry.",
   budget_exhausted: 'Response stopped: the spending limit for this session was reached.',
+  five_hour_line_reached: 'Response stopped: the five-hour usage limit was reached. Wait for it to reset, then send another message.',
   structured_output_retry_exhausted: 'Response stopped: Claude could not produce output in the required format.',
   turn_setup_failed: 'Response stopped: the turn could not start. Send another message to retry.',
 };

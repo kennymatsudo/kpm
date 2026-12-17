@@ -63,6 +63,11 @@ function activityKindFor(itemType: ThreadItem['type']): AgentActivityKind {
     case 'reasoning':
     case 'todo_list':
     case 'error':
+    case 'tool_call':
+    case 'collab_tool_call':
+    case 'function_call_output':
+    case 'hook_prompt':
+    case 'sub_agent_activity':
       return 'other';
   }
 }

@@ -8,7 +8,7 @@ import type { ChatChoiceView } from '../../../shared/types';
 function createTestStore() {
   return createStore<ReturnType<typeof createInitialChatState> & ReturnType<typeof createSettingsSlice>>()((set, get) => ({
     ...createInitialChatState(),
-    ...createSettingsSlice(set as never, get as never),
+    ...createSettingsSlice(set, get as never),
   }));
 }
 
