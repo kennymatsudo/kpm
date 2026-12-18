@@ -27,7 +27,7 @@
  */
 
 /** Throttle interval for the currently viewed session. */
-export const VIEWED_STREAMING_THROTTLE_MS = 50;
+export const VIEWED_STREAMING_THROTTLE_MS = 15;
 
 /** Throttle interval for sessions streaming in the background (not viewed). */
 export const BACKGROUND_STREAMING_THROTTLE_MS = 250;
@@ -48,6 +48,9 @@ export interface KeyedStreamingBuffer {
    * Cancels any pending throttled flush for that key.
    */
   flush: (key: string) => string;
+
+  /** Deliver pending text through its normal callback when a tab becomes visible. */
+  deliver: (key: string) => void;
 
   /**
    * Clear the buffer for `key` without returning content.
@@ -74,7 +77,16 @@ interface BufferEntry {
 export function createKeyedStreamingBuffer(): KeyedStreamingBuffer {
   const buffers = new Map<string, BufferEntry>();
 
+  function deliver(key: string): void {
+    const entry = buffers.get(key);
+    if (!entry) return;
+    if (entry.timer) clearTimeout(entry.timer);
+    buffers.delete(key);
+    if (entry.pending) entry.onFlush?.(entry.pending);
+  }
+
   return {
+    deliver,
     append: (key, chunk, onFlush, intervalMs) => {
       let entry = buffers.get(key);
       if (!entry) {
@@ -86,14 +98,7 @@ export function createKeyedStreamingBuffer(): KeyedStreamingBuffer {
       entry.onFlush = onFlush;
 
       if (!entry.timer) {
-        entry.timer = setTimeout(() => {
-          const content = entry.pending;
-          const flushCallback = entry.onFlush;
-          buffers.delete(key);
-          if (content && flushCallback) {
-            flushCallback(content);
-          }
-        }, intervalMs);
+        entry.timer = setTimeout(() => deliver(key), intervalMs);
       }
     },
 

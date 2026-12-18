@@ -48,6 +48,26 @@ describe('sessionManagementSlice.setViewedSession', () => {
     streamingBuffer.clearAll();
   });
 
+  it('shows background text immediately and batches visible chunks within 16 ms', () => {
+    vi.useFakeTimers();
+    try {
+      const store = createTestStore();
+      const content = () => store.getState().sessions.get('session-b')?.streamingContent;
+      store.getState().appendChunk('session-b', 'a');
+      store.getState().setViewedSession('session-b');
+      expect(content()).toBe('a');
+      store.getState().appendChunk('session-b', 'b');
+      store.getState().appendChunk('session-b', 'c');
+      expect(content()).toBe('a');
+      vi.advanceTimersByTime(16);
+      expect(content()).toBe('abc');
+      vi.runAllTimers();
+      expect(content()).toBe('abc');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('flushes buffered text into the previously viewed session before switching', () => {
     const store = createTestStore();
 

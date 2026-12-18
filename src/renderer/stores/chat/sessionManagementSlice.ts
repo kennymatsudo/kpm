@@ -35,10 +35,11 @@ export function createSessionManagementSlice(set: ChatSet, get: ChatGet): Pick<C
     setViewedSession: (chatSessionId) => {
       const previousViewedSessionId = get().viewedSessionId;
       if (previousViewedSessionId) {
-        // The previously viewed session's buffer was flushing at the viewed
-        // 50ms interval; flush it now so no chunks are stranded mid-stream
-        // before it switches to the background 250ms interval.
         get().flushStreamingContent(previousViewedSessionId);
+      }
+
+      if (chatSessionId && chatSessionId !== previousViewedSessionId) {
+        streamingBuffer.deliver(chatSessionId);
       }
 
       const previous = previousViewedSessionId && previousViewedSessionId !== chatSessionId
