@@ -308,7 +308,7 @@ export const ProjectFilesTreeSection = memo(function ProjectFilesTreeSection({
 
   return (
     <SidebarSection
-      title="Project Files"
+      title="Files"
       icon={<FolderIcon className="w-3.5 h-3.5 text-text-tertiary flex-shrink-0" />}
       isCollapsed={isCollapsed}
       onToggleCollapsed={onToggleCollapsed}
@@ -347,9 +347,9 @@ export const ProjectFilesTreeSection = memo(function ProjectFilesTreeSection({
         {showEmptyState ? (
           <div className="flex items-center justify-center h-24 p-4">
             <div className="text-center">
-              <p className="text-sm text-text-muted">No project files</p>
+              <p className="text-sm text-text-muted">This folder is empty</p>
               <p className="text-xs text-text-muted mt-1 leading-relaxed">
-                Notes and plans for this work live here, kept out of your repositories.
+                Create a file or drag one here.
               </p>
             </div>
           </div>

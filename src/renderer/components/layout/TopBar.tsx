@@ -32,6 +32,7 @@ interface TopBarProps {
   onToggleChat: () => void;
   // Project controls
   onDeleteProject?: () => void;
+  onOpenFolder?: () => Promise<void>;
   onNewProject?: () => void;
   onOpenProject?: (projectId: string) => void;
   onResumeOnboardingTask?: (taskId: string) => void;
@@ -54,6 +55,7 @@ export const TopBar = memo(function TopBar({
   chatCollapsed,
   onToggleChat,
   onDeleteProject,
+  onOpenFolder,
   onNewProject,
   onOpenProject,
   onResumeOnboardingTask,
@@ -189,6 +191,7 @@ export const TopBar = memo(function TopBar({
           handleCopyPath={handleCopyPath}
           handleCopyRelativePath={handleCopyRelativePath}
           handleDeleteClick={handleDeleteClick}
+          onOpenFolder={onOpenFolder}
           onNewProject={onNewProject}
           sidebarCollapsed={sidebarCollapsed}
           onToggleSidebar={onToggleSidebar}

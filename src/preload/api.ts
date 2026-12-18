@@ -309,7 +309,7 @@ const chat = {
 const projectInvoke = deriveDomainApi(projectEndpoints, (channel, payload) => ipcRenderer.invoke(channel, payload));
 
 const projects = {
-  create: (payload: { name: string; folderPath?: string }): Promise<Project> =>
+  create: (payload: { name: string; folderPath?: string; openExisting?: boolean }): Promise<Project> =>
     invokeOrThrow<{ project: Project }, Project>(IPC_CHANNELS.project.create, payload, ({ project }) => project),
   get: (payload: { projectId: string }): Promise<Project | undefined> =>
     invokeOrThrow<{ project: Project | undefined }, Project | undefined>(IPC_CHANNELS.project.get, payload, ({ project }) => project),

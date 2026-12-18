@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ChatProvider, Project, ProvidersReadiness } from '../../../shared/types';
 import { CHAT_PROVIDERS } from '../../../shared/types';
 import { useProviderReadinessStore, useSettingsUIStore } from '../../stores';
-import { selectRepoPaths } from '../../services/repoService';
 import { getSetting, setSetting } from '../../services/settingsService';
 import { LoadingSpinner } from '../ui/LoadingButton';
 import { SettingsIcon } from '../icons';
@@ -18,7 +17,7 @@ interface WelcomePaneProps {
   projects: Project[];
   onNewProject?: () => void;
   onOpenProject?: (projectId: string) => void;
-  onCreateProjectFromRepos: (paths: string[]) => Promise<void>;
+  onOpenFolder: () => Promise<void>;
 }
 
 function KpmMarkIcon({ className = 'w-7 h-7' }: { className?: string }) {
@@ -67,10 +66,10 @@ function providerStatusLine(
   };
 }
 
-export function WelcomePane({ projects, onNewProject, onOpenProject, onCreateProjectFromRepos }: WelcomePaneProps) {
+export function WelcomePane({ projects, onNewProject, onOpenProject, onOpenFolder }: WelcomePaneProps) {
   const { readiness, isLoading, error, load, refresh } = useProviderReadinessStore();
   const openSettings = useSettingsUIStore((state) => state.setIsOpen);
-  const [isOpeningRepo, setIsOpeningRepo] = useState(false);
+  const [isOpeningFolder, setIsOpeningFolder] = useState(false);
   const [isConnectOpen, setIsConnectOpen] = useState(false);
   const [firstRunChecked, setFirstRunChecked] = useState(false);
 
@@ -95,17 +94,14 @@ export function WelcomePane({ projects, onNewProject, onOpenProject, onCreatePro
     });
   }, [firstRunChecked, readiness]);
 
-  const handleOpenRepo = useCallback(async () => {
-    setIsOpeningRepo(true);
+  const handleOpenFolder = useCallback(async () => {
+    setIsOpeningFolder(true);
     try {
-      const paths = await selectRepoPaths();
-      if (paths.length > 0) {
-        await onCreateProjectFromRepos(paths);
-      }
+      await onOpenFolder();
     } finally {
-      setIsOpeningRepo(false);
+      setIsOpeningFolder(false);
     }
-  }, [onCreateProjectFromRepos]);
+  }, [onOpenFolder]);
 
   const status = providerStatusLine(readiness, isLoading, error);
 
@@ -150,18 +146,18 @@ export function WelcomePane({ projects, onNewProject, onOpenProject, onCreatePro
 
           <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
             <button
-              onClick={handleOpenRepo}
-              disabled={isOpeningRepo}
+              onClick={handleOpenFolder}
+              disabled={isOpeningFolder}
               className="flex items-center gap-1.5 rounded-md bg-accent text-surface-0 hover:bg-accent/90 disabled:opacity-60 px-3 py-1.5 text-[12px] font-medium transition-colors"
             >
-              {isOpeningRepo ? <LoadingSpinner className="w-3.5 h-3.5" /> : <FolderOpenIcon className="w-3.5 h-3.5" />}
-              Open a repository
+              {isOpeningFolder ? <LoadingSpinner className="w-3.5 h-3.5" /> : <FolderOpenIcon className="w-3.5 h-3.5" />}
+              Open Folder
             </button>
             <button
               onClick={onNewProject}
               className="rounded-md bg-surface-2 border border-border-subtle hover:border-border-default px-3 py-1.5 text-[12px] text-text-secondary transition-colors"
             >
-              New project
+              New Project
             </button>
           </div>
 

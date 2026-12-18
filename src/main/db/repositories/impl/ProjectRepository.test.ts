@@ -24,6 +24,22 @@ afterEach(() => {
 });
 
 describe('ProjectRepository.create', () => {
+  it('opens a folder in place without adding context or duplicating the project', () => {
+    const db = createTestDb();
+    try {
+      const folderPath = makeTempDir();
+      const repo = new ProjectRepository(db, makeTempDir(), realFs, path);
+      const input = { name: 'Existing', folderPath, openExisting: true };
+      const project = repo.create(input);
+      expect(project.folder_path).toBe(folderPath);
+      expect(repo.create(input).id).toBe(project.id);
+      expect(repo.list()).toHaveLength(1);
+      expect(existsSync(path.join(folderPath, 'AGENTS.md'))).toBe(false);
+    } finally {
+      db.close();
+    }
+  });
+
   it('creates a folder the user named but had not made yet', () => {
     const db = createTestDb();
     try {

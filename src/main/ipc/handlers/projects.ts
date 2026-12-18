@@ -11,8 +11,8 @@ type ProjectHandlers = { [K in ProjectEndpointName]: UnwrappedHandlerFor<typeof 
 
 function buildProjectHandlers(projectService: ProjectService): ProjectHandlers {
   return {
-    create: async ({ name, folderPath }) => {
-      const result = await projectService.create({ name, folderPath });
+    create: async (input) => {
+      const result = await projectService.create(input);
       if (!result.ok) throw new Error(result.error);
       return { project: result.data };
     },

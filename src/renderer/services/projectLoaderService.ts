@@ -74,6 +74,7 @@ export async function getLastOpenedProjectId(): Promise<string | undefined> {
 export function createProjectRecord(input: {
   name: string;
   folderPath?: string;
+  openExisting?: boolean;
 }): Promise<Project> {
   return window.api.projects.create(input);
 }

@@ -94,6 +94,11 @@ export class ProjectRepository implements IProjectRepository {
 
   create(input: ProjectCreateInput): Project {
     const { name } = input;
+    if (input.openExisting) {
+      if (!input.folderPath) throw new Error('Missing project folder');
+      const existing = this.list().find(project => project.folder_path === input.folderPath);
+      return existing ?? this.stmts.insert.get(randomUUID(), name, input.folderPath) as Project;
+    }
     const id = randomUUID();
     const folderPath = input.folderPath ?? this.deriveManagedFolderPath(name, id);
 

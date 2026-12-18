@@ -26,6 +26,7 @@ export interface CreateProjectInput {
    * `<userData>/projects/` location reported by `getDefaultLocation`.
    */
   folderPath?: string;
+  openExisting?: boolean;
 }
 
 export interface ProjectServiceDeps {
@@ -42,6 +43,13 @@ export function createProjectService(deps: ProjectServiceDeps) {
     async create(input: CreateProjectInput): AsyncResult<Project> {
       const { name } = input;
       const folderPath = input.folderPath === undefined ? undefined : expandTilde(input.folderPath);
+
+      if (input.openExisting) {
+        if (!folderPath || !(await statOrNull(folderPath))?.isDirectory()) {
+          return failure('Select an existing folder');
+        }
+        return wrap(() => deps.projects.create({ name, folderPath, openExisting: true }));
+      }
 
       // A missing folder is not an error: the repository mkdirs it, so the user
       // can name a folder they only intend. An existing *file* still can't host

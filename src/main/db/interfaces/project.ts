@@ -19,6 +19,7 @@ export interface ProjectCreateInput {
   name: string;
   /** Absolute path where the project folder lives or should be created. */
   folderPath?: string;
+  openExisting?: boolean;
 }
 
 export interface IProjectRepository {

@@ -19,6 +19,8 @@ import { useProjectLoader } from './hooks/useProjectLoader';
 import { useActivitySync } from './hooks/useActivitySync';
 import { subscribeToRefreshRequested } from './services/planService';
 import { initOnboardingTaskBridge } from './services/onboardingTaskBridge';
+import { selectProjectWorkspaceFolder } from './services/projectLoaderService';
+import { toast } from './stores/toastStore';
 import { getBaseName } from './utils/path';
 
 const PLAN_REFRESH_DEBOUNCE_MS = 150;
@@ -121,10 +123,15 @@ export default function App() {
     await deleteCurrentProject();
   }, [deleteCurrentProject]);
 
-  const handleCreateProjectFromRepos = useCallback(
-    async (paths: string[]) => {
-      const name = getBaseName(paths[0], 'New Project');
-      await createProject({ name, repoPaths: paths });
+  const handleOpenFolder = useCallback(
+    async () => {
+      try {
+        const folderPath = await selectProjectWorkspaceFolder('Open Folder');
+        if (!folderPath) return;
+        await createProject({ name: getBaseName(folderPath, 'Project'), folderPath, openExisting: true });
+      } catch (error) {
+        toast.error(`Could not open folder. ${String(error)}`);
+      }
     },
     [createProject],
   );
@@ -141,7 +148,7 @@ export default function App() {
             onNewProject={handleOpenNewProjectDialog}
             onOpenProject={loadProjectData}
             onResumeOnboardingTask={handleResumeOnboardingTask}
-            onCreateProjectFromRepos={handleCreateProjectFromRepos}
+            onOpenFolder={handleOpenFolder}
           />
 
           <CreateProjectModal

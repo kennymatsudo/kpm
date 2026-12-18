@@ -83,6 +83,7 @@ interface TopBarProjectSectionProps {
   handleCopyPath: () => void;
   handleCopyRelativePath: () => void;
   handleDeleteClick: () => void;
+  onOpenFolder?: () => Promise<void>;
   onNewProject?: () => void;
   sidebarCollapsed: boolean;
   onToggleSidebar: () => void;
@@ -110,6 +111,7 @@ export function TopBarProjectSection({
   handleCopyPath,
   handleCopyRelativePath,
   handleDeleteClick,
+  onOpenFolder,
   onNewProject,
   sidebarCollapsed,
   onToggleSidebar,
@@ -215,6 +217,14 @@ export function TopBarProjectSection({
                   </>
                 )}
 
+                {onOpenFolder && (
+                  <DropdownMenu.Item onClick={() => {
+                    setShowMenu(false);
+                    void onOpenFolder();
+                  }}>
+                    Open Folder
+                  </DropdownMenu.Item>
+                )}
                 {onNewProject && (
                   <DropdownMenu.Item
                     onClick={handleNewProject}

@@ -4,6 +4,8 @@ What a user can do in KPM and where the code lives. Each line names a feature, w
 
 ## App shell
 
+- **Open Folder** opens an existing directory in Files without adding context files or connecting repositories. Reopen the same path to resume its project. `src/renderer/App.tsx`, `src/main/db/repositories/impl/ProjectRepository.ts`
+
 - **Views and top bar**: switch between Workspace and Execute per project; project switcher, board filters, sync button, status badges. `src/renderer/components/layout/`
 - **Keyboard shortcuts**: full list in `src/renderer/components/keyboard-shortcuts/KeyboardShortcuts.tsx`; handlers in `src/renderer/components/layout/hooks/useLayoutShortcuts.ts`.
 - **Command palette (Cmd+K)**: launch actions and "Regenerate Project Context". `src/renderer/components/command-palette/`

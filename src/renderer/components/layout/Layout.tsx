@@ -62,7 +62,7 @@ interface LayoutProps {
   onNewProject?: () => void;
   onOpenProject?: (projectId: string) => void;
   onResumeOnboardingTask?: (taskId: string) => void;
-  onCreateProjectFromRepos?: (paths: string[]) => Promise<void>;
+  onOpenFolder?: () => Promise<void>;
 }
 
 export const Layout = memo(function Layout({
@@ -70,7 +70,7 @@ export const Layout = memo(function Layout({
   onNewProject,
   onOpenProject,
   onResumeOnboardingTask,
-  onCreateProjectFromRepos,
+  onOpenFolder,
 }: LayoutProps) {
   const currentProjectId = useProjectDomainStore((state) => state.currentProjectId);
   const projects = useProjectDomainStore((state) => state.projects);
@@ -317,6 +317,7 @@ export const Layout = memo(function Layout({
           onToggleChat={handleToggleChat}
           onDeleteProject={onDeleteProject}
           onNewProject={onNewProject}
+          onOpenFolder={onOpenFolder}
           onOpenProject={onOpenProject}
           onResumeOnboardingTask={onResumeOnboardingTask}
           mainView={mainView}
@@ -398,13 +399,13 @@ export const Layout = memo(function Layout({
               </ErrorBoundary>
             )}
 
-            {mainView === 'workspace' && !currentProjectId && onCreateProjectFromRepos && (
+            {mainView === 'workspace' && !currentProjectId && onOpenFolder && (
               <ErrorBoundary name="WelcomePane">
                 <WelcomePane
                   projects={projects}
                   onNewProject={onNewProject}
                   onOpenProject={onOpenProject}
-                  onCreateProjectFromRepos={onCreateProjectFromRepos}
+                  onOpenFolder={onOpenFolder}
                 />
               </ErrorBoundary>
             )}

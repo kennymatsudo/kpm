@@ -230,12 +230,14 @@ export function useProjectLoader(options: UseProjectLoaderOptions = {}) {
     name: string;
     repoPaths?: string[];
     folderPath?: string;
+    openExisting?: boolean;
   }) => {
     const project = await createProjectRecord({
       name: input.name,
       folderPath: input.folderPath,
+      openExisting: input.openExisting,
     });
-    addProject(project);
+    if (!projects.some(existing => existing.id === project.id)) addProject(project);
     await loadProjectData(project.id);
 
     if (input.repoPaths && input.repoPaths.length > 0) {
@@ -243,7 +245,7 @@ export function useProjectLoader(options: UseProjectLoaderOptions = {}) {
     }
 
     return project;
-  }, [addProject, addReposToProject, loadProjectData]);
+  }, [addProject, addReposToProject, loadProjectData, projects]);
 
   const deleteCurrentProject = useCallback(async () => {
     if (!currentProjectId) return;

@@ -45,7 +45,7 @@ type RegistryResponse<T = void> =
 export const projectEndpoints = {
   create: {
     channel: 'project:create',
-    params: z.object({ name: projectName, folderPath: projectFolderPath.optional() }),
+    params: z.object({ name: projectName, folderPath: projectFolderPath.optional(), openExisting: z.boolean().optional() }),
     result: resultOf<RegistryResponse<{ project: Project }>>(),
   },
   get: {
