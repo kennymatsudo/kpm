@@ -4,6 +4,8 @@
  * `src/main/db/interfaces/usage.ts` (main-only).
  */
 
+import { codexContextWindow } from './types';
+
 export interface ClaudeUsageEvent {
   id: string;
   project_id: string | null;
@@ -163,7 +165,7 @@ export function resolveModelContextWindow(model: string | null | undefined): num
   if (m.includes('sonnet')) return CONTEXT_WINDOW_BY_FAMILY.claudeSonnet;
   if (m.includes('gpt-5')) return CONTEXT_WINDOW_BY_FAMILY.gpt5;
   if (m.includes('gpt-4')) return CONTEXT_WINDOW_BY_FAMILY.gpt4;
-  return UNKNOWN_MODEL_CONTEXT_WINDOW;
+  return codexContextWindow(m) ?? UNKNOWN_MODEL_CONTEXT_WINDOW;
 }
 
 /**

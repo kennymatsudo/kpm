@@ -63,30 +63,21 @@ export type ChatSessionScope = 'main' | 'focus_document';
  * shows up without an entry here.
  */
 export const CODEX_CHAT_MODELS = [
-  {
-    value: 'gpt-5.6-sol',
-    label: 'GPT-5.6-Sol',
-    description: 'Detail and polish for complex work',
-    contextWindow: 372_000,
-  },
-  {
-    value: 'gpt-5.6-terra',
-    label: 'GPT-5.6-Terra',
-    description: 'Pragmatic all-rounder',
-    contextWindow: 372_000,
-  },
-  {
-    value: 'gpt-5.6-luna',
-    label: 'GPT-5.6-Luna',
-    description: 'Clear, repeatable work at scale',
-    contextWindow: 372_000,
-  },
+  { value: 'openai/gpt-6.3-astra', label: 'GPT-6.3 Astra', contextWindow: 272_000 },
+  { value: 'openai/gpt-6.2-sol', label: 'GPT-6.2 Sol', contextWindow: 500_000 },
+  { value: 'openai/gpt-6.1-terra', label: 'GPT-6.1 Terra', contextWindow: 500_000 },
+  { value: 'openai/gpt-6-luna', label: 'GPT-6 Luna', contextWindow: 272_000 },
 ] as const;
+
+export function codexContextWindow(id: string): number | undefined {
+  const slug = id.split('/').pop();
+  if (slug?.startsWith('gpt-5.6-')) return 372_000;
+  return CODEX_CHAT_MODELS.find(model => model.value === `openai/${slug}`)?.contextWindow;
+}
 
 /** Any Codex model id; the set changes as Codex ships models. */
 export type CodexChatModel = string;
-/** Terra, not the first list entry: the list is ordered by depth, this is the everyday pick. */
-export const DEFAULT_CODEX_CHAT_MODEL: CodexChatModel = 'gpt-5.6-terra';
+export const DEFAULT_CODEX_CHAT_MODEL: CodexChatModel = CODEX_CHAT_MODELS[0].value;
 
 /** Codex SDK availability/auth status */
 export interface CodexStatus {

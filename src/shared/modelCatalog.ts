@@ -1,4 +1,4 @@
-import { CODEX_CHAT_MODELS, type ChatChoiceEffort, type ClaudeModel } from './types';
+import { CODEX_CHAT_MODELS, codexContextWindow, type ChatChoiceEffort, type ClaudeModel } from './types';
 
 /**
  * The models each provider offers, as the provider itself describes them.
@@ -48,7 +48,6 @@ export const FALLBACK_MODEL_CATALOG: ModelCatalog = {
   codex: CODEX_CHAT_MODELS.map((model) => ({
     id: model.value,
     label: model.label,
-    description: model.description,
     effortLevels: ['low', 'medium', 'high', 'xhigh', 'max'],
     contextWindow: model.contextWindow,
   })),
@@ -112,7 +111,7 @@ export function parseCodexModelList(result: unknown): CatalogModel[] | null {
       ? entry.supportedReasoningEfforts.map((effort) => isObject(effort) ? effort.reasoningEffort : undefined)
       : [];
     const [providerDefaultEffort] = knownEfforts([entry.defaultReasoningEffort]);
-    const contextWindow = FALLBACK_MODEL_CATALOG.codex.find((model) => model.id === entry.id)?.contextWindow;
+    const contextWindow = codexContextWindow(entry.id);
     models.push({
       id: entry.id,
       label: typeof entry.displayName === 'string' && entry.displayName ? entry.displayName : entry.id,

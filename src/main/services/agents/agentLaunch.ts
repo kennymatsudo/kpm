@@ -114,7 +114,7 @@ export async function createBoardAgentSession(
   const model = defaultModelFor(provider, role, request.model);
   const effort = provider === 'claude'
     ? resolveBoardEffort((model ?? 'sonnet') as BoardClaudeModel, request.effort)
-    : request.effort;
+    : request.effort ?? (provider === 'codex' ? getConfig().agentSession.codexEffort : undefined);
 
   const sdkOptions: SDKOptions | undefined = provider === 'claude'
     ? {

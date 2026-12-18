@@ -9,7 +9,7 @@
 
 import type { PermissionMode } from '@anthropic-ai/claude-agent-sdk';
 import type { GenerationProvider, GenerationPurpose, GenerationTier } from '../generation/types';
-import type { AgentEffortLevel } from '../../shared/types';
+import { DEFAULT_CODEX_CHAT_MODEL, type AgentEffortLevel } from '../../shared/types';
 
 type ClaudeModel = 'opus' | 'sonnet' | 'haiku';
 
@@ -270,9 +270,9 @@ function createDefaultConfig(): AppConfig {
       defaultProvider: 'claude',
       providerByPurpose: {},
       codexModels: {
-        fast: 'gpt-5.6-terra',
-        deep: 'gpt-5.6-terra',
-        cheap: 'gpt-5.6-luna',
+        fast: 'openai/gpt-6.1-terra',
+        deep: DEFAULT_CODEX_CHAT_MODEL,
+        cheap: 'openai/gpt-6-luna',
       },
       onboardingTimeoutMs: 10 * 60 * 1000, // 10 minutes (multi-repo scan + agent investigation)
       prGenerationTimeoutMs: 60 * 1000, // 1 minute
@@ -284,8 +284,8 @@ function createDefaultConfig(): AppConfig {
       prCreateTimeoutMs: 2 * 60 * 1000, // 2 minutes
       terminalSessionTtlMs: 30 * 60 * 1000, // 30 minutes
       sessionStartTimeoutMs: 60 * 1000, // 1 minute
-      codexModel: 'gpt-5.6-terra',
-      codexEffort: 'xhigh',
+      codexModel: DEFAULT_CODEX_CHAT_MODEL,
+      codexEffort: 'medium',
     },
 
     reviewPoll: {

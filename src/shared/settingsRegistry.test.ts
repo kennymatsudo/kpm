@@ -63,8 +63,8 @@ describe('settings registry codecs', () => {
       expect(def.decode('gpt-5.6-sol')).toBe('gpt-5.6-sol');
     });
     it('folds unset to the default codex model', () => {
-      expect(def.decode(null)).toBe('gpt-5.6-terra');
-      expect(def.decode('')).toBe('gpt-5.6-terra');
+      expect(def.decode(null)).toBe('openai/gpt-6.3-astra');
+      expect(def.decode('')).toBe('openai/gpt-6.3-astra');
     });
     it('keeps a model Codex shipped after this KPM build', () => {
       expect(def.decode('gpt-6-astra')).toBe('gpt-6-astra');

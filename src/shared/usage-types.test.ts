@@ -19,6 +19,8 @@ describe('resolveModelContextWindow', () => {
   });
 
   it('uses the selected Codex/OpenAI model instead of the Claude fallback', () => {
+    expect(resolveModelContextWindow('openai/gpt-6.3-astra')).toBe(272_000);
+    expect(resolveModelContextWindow('gpt-6.1-terra')).toBe(500_000);
     expect(resolveModelContextWindow('gpt-5.6-terra')).toBe(372_000);
     expect(resolveModelContextWindow('openai-codex/gpt-5.4-mini')).toBe(372_000);
     expect(resolveModelContextWindow('openai/gpt-4.1')).toBe(128_000);

@@ -39,6 +39,12 @@ describe('createBoardAgentSession', () => {
     mocks.captureRepoEnvironment.mockResolvedValue({ vars: {} });
   });
 
+  it('defaults Codex to medium and respects explicit effort', async () => {
+    await launch({ provider: 'codex' });
+    await launch({ provider: 'codex', effort: 'high' });
+    expect(mocks.create.mock.calls.map(([params]) => params.effort)).toEqual(['medium', 'high']);
+  });
+
   it('carries a configured effort into a Claude subagent launch', async () => {
     await launch({ model: 'opus', effort: 'max' });
 

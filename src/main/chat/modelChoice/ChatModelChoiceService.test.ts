@@ -50,7 +50,7 @@ function harness(
   const sessions = new ChatSessionRepository(db);
   const defaults: ChatModelChoiceDefaults = {
     provider,
-    models: { claude: 'sonnet', codex: 'gpt-5.6-sol', pi: piDefault },
+    models: { claude: 'sonnet', codex: 'openai/gpt-6.2-sol', pi: piDefault },
   };
   const getDefaults = vi.fn(() => defaults);
   const listPiProviders = vi.fn(async () => piProviders);
@@ -89,11 +89,11 @@ describe('ChatModelChoiceService', () => {
 
   it('starts a new Chat at the effort the provider would pick for the model', async () => {
     const h = harness('codex');
-    h.defaults.models.codex = 'gpt-5.6-terra';
+    h.defaults.models.codex = 'openai/gpt-6.1-terra';
 
     const opened = await h.service.open({ projectId: 'p1', chatSessionId: 'codex-1', scope: 'main' });
 
-    expect(opened.ok && opened.data.selected).toEqual({ provider: 'codex', model: 'gpt-5.6-terra', effort: 'medium' });
+    expect(opened.ok && opened.data.selected).toEqual({ provider: 'codex', model: 'openai/gpt-6.1-terra', effort: 'medium' });
     h.db.close();
   });
 
@@ -277,7 +277,7 @@ describe('ChatModelChoiceService', () => {
 
     expect(opened.ok && opened.data.selected).toEqual({
       provider: 'codex',
-      model: 'gpt-5.6-sol',
+      model: 'openai/gpt-6.2-sol',
       effort: 'medium',
     });
     expect(opened.ok && opened.data.revision).toBe(1);
@@ -292,7 +292,7 @@ describe('ChatModelChoiceService', () => {
       selectedProvider: 'codex',
       remembered: {
         claude: { model: 'sonnet', effort: 'medium' },
-        codex: { model: 'gpt-5.6-sol', effort: 'off' },
+        codex: { model: 'openai/gpt-6.2-sol', effort: 'off' },
         pi: { model: 'cursor/auto', effort: 'medium' },
       },
     }));
@@ -352,7 +352,7 @@ describe('ChatModelChoiceService', () => {
     const h = harness();
     h.sessions.create('legacy', 'p1', 'codex');
     const first = await h.service.open({ projectId: 'p1', chatSessionId: 'legacy', scope: 'main' });
-    expect(first.ok && first.data.selected).toEqual({ provider: 'codex', model: 'gpt-5.6-sol', effort: 'medium' });
+    expect(first.ok && first.data.selected).toEqual({ provider: 'codex', model: 'openai/gpt-6.2-sol', effort: 'medium' });
     expect(h.getDefaults).toHaveBeenCalled();
     expect(h.defaults.provider).toBe('claude');
     const persisted = h.sessions.get('legacy');
