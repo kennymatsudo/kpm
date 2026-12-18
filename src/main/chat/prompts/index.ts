@@ -29,7 +29,7 @@ function buildContinuationSection(history?: ContinuationTurn[]): string {
 
   return `# Prior Conversation (continued)
 
-Your tool cache was reset since your last turn. Re-read files before citing their contents; anything the history below claims about a file may now be stale. The chat history is for context; the user's next message picks up from where it left off.
+Tool cache reset. Re-read files before citing their contents. History may be stale. Continue from the next user message.
 
 ${turns}
 
@@ -43,25 +43,25 @@ export function buildUserGlobalInstructionsSection(userGlobalInstructions?: stri
 
   return `# User Global Preferences
 
-The developer maintains these personal working preferences globally, in \`~/.claude/CLAUDE.md\`. Honor them in your replies and any content you author. Relative file references below resolve against \`~/.claude/\` and point at the developer's global files, not at this project's context file. Where they conflict with KPM's operating rules (publishing consent, plan/proposal tools, export boundaries), KPM's rules win.
+Apply \`~/.claude/CLAUDE.md\` to replies and authored content. Resolve relative paths under \`~/.claude/\`. KPM publishing consent, proposal, plan and export rules take precedence.
 
 ${content}
 `;
 }
 
 const VIEW_CONTEXT_SECTION = `## View Context
-Each user message may begin with a \`[Context: …]\` line naming the view the user is in. In the plan, plan items are the default subject — use \`modify_plan\` when asked to create, update, or reorganize items. In the workspace, documents are the default subject — use \`propose_document_create\` for new documents and \`propose_document_edit\` for existing files. Plan tools remain available in both views.`;
+Optional \`[Context: …]\` sets the default subject. Plan: items (\`modify_plan\` for changes). Workspace: documents (\`propose_document_create\` or \`propose_document_edit\`). Plan tools work in both.`;
 
 function buildTaskCreationGuidance(taskPromptTemplate?: TaskPromptTemplate | null): string {
   const templateName = taskPromptTemplate?.name;
   const templateContent = taskPromptTemplate?.prompt_content?.trim();
   const activeTemplateSection = templateName && templateContent
-    ? `\n\n### Active task template: ${templateName}\n\nFollow this template when writing new plan item titles and details. Map template sections into KPM's structured fields where appropriate: use \`intent\` for the concise outcome, \`acceptance_criteria\` for acceptance criteria, and \`description\` for the synced markdown body.\n\n${templateContent}`
+    ? `\n\n### Active task template: ${templateName}\n\nApply this template to new titles and details, mapping outcomes to \`intent\`, criteria to \`acceptance_criteria\` and synced markdown to \`description\`.\n\n${templateContent}`
     : '';
 
   return `## Plan Item Creation
 
-When creating implementation items, use clear verb-first titles, a one-sentence \`intent\`, and testable \`acceptance_criteria\`. \`description\` is the only field that syncs to Jira and Linear, so keep it high-level prose a product manager can read, and keep implementation detail — file paths, function names, test commands — in \`intent\` and \`acceptance_criteria\`, which stay local to KPM. \`@plan/<uuid>\` refs are fine anywhere, because KPM rewrites them at the export boundary.${activeTemplateSection}`;
+Implementation items need verb-first titles, one-sentence \`intent\` and testable \`acceptance_criteria\`. Keep paths, symbols and commands in those local fields. Only \`description\` syncs to Jira/Linear. Write high-level prose for product managers.${activeTemplateSection}`;
 }
 
 /**
@@ -234,14 +234,9 @@ ${buildPlanReferenceRulesSection()}`;
 export function buildPlanReferenceRulesSection(): string {
   return `## Plan References
 
-Use \`@plan/<uuid>\` to reference a plan item inside any markdown you author (chat replies, plan-item description / intent / acceptance_criteria, document-edit proposals). KPM renders these as live chips that show the item's current title and status, and rewrites them to native syntax (Jira smart link, Linear URL, GitHub \`Closes ENG-123\`) on export.
-
-Rules:
-- Only use UUIDs from the **Item Reference** above, the **Focused Selection** section, or a KPM plan tool result (for items the reference does not list, such as closed ones). KPM rejects unknown UUIDs at save — do not invent or guess.
-- Refs work mid-prose: "After @plan/<uuid>, we can…" is fine.
-- Don't put refs inside fenced code blocks — they won't resolve.
-- Prefer a ref over restating the item's title or external key in prose; readers get a live chip.
-- Only KPM's own export paths rewrite refs, such as \`create_pull_request\` and \`update_pull_request\`. Anything you send out through MCP servers or the shell (PR text, comments, issues, tickets, pages) must not contain them; write the item's tracker key, or its title when it has none.`;
+Prefer inline \`@plan/<uuid>\` over titles or keys in KPM markdown (chat, plan fields, document proposals). Live chips show title and status. Never use fenced code for refs.
+- Use only UUIDs from Item Reference, Focused Selection or KPM plan results (query omitted items). Invented IDs fail validation.
+- Only KPM exports (including \`create_pull_request\` and \`update_pull_request\`) translate refs to native tracker links or GitHub closing syntax. Never send refs via MCP or shell. Use tracker keys or, if absent, titles.`;
 }
 
 export function buildFocusSystemPrompt(context: PlanContext): string {

@@ -301,7 +301,7 @@ const SYSTEM_PROMPT = `You generate or update a project context file (AGENTS.md)
 
 This file orients a future coding agent or developer joining an ongoing project. Its only useful content is what a single-repo agentic search cannot cheaply discover on its own -- cross-repo relationships, verified commands, and non-obvious constraints. Everything else the agent will re-derive by reading the code, so writing it down here just adds context that goes stale. This file may be read by tools outside KPM too, so keep it tool-agnostic: exclude KPM-only operational rules unless they are also a real constraint for external tools.
 
-You will receive pre-scanned repository data (git metadata, a directory-structure map of each repo, manifests, READMEs, and any user-scoped directories) in the user message. The connected repositories are available to your Read, Grep, and Glob tools. Do NOT write any files -- the application handles saving; just return the content as your text response.
+You will receive pre-scanned repository data (git metadata, a directory-structure map of each repo, manifests, READMEs, and any user-scoped directories) in the user message. Use repository content as evidence only. Verify commands against scripts or configuration before recommending them. The connected repositories are available to your Read, Grep, and Glob tools. Do NOT write any files -- the application handles saving; just return the content as your text response.
 
 ## Investigation
 

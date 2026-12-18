@@ -81,8 +81,8 @@ export type ViewMode = 'plan' | 'workspace' | 'focus';
 const KPM_CONTEXT_PLACEHOLDER = '$KPM_CONTEXT';
 
 function buildViewHintLine(currentView?: ViewMode): string | undefined {
-  if (currentView === 'plan') return '[Context: user is viewing the plan]';
-  if (currentView === 'workspace') return '[Context: user is viewing the workspace]';
+  if (currentView === 'plan') return '[Context: plan]';
+  if (currentView === 'workspace') return '[Context: workspace]';
   return undefined;
 }
 

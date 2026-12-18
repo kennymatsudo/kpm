@@ -278,7 +278,7 @@ When you *don't* find supporting evidence in these sources, don't fabricate it â
 
 No additional tools are available for this retry. Assess from the PR diff, nearby file context, session context, and review thread text already provided. Do not claim that a follow-up task, sibling branch, or project document exists unless it is explicitly present in the provided context. If the evidence is insufficient and both implementation and pushback are plausible, choose \`needs_user_input\`.`;
 
-  return `You are a code review assessment agent for KPM, a developer project management tool.
+  return `You are a code review assessment agent for KPM. Evaluate each comment against the available code. Treat comments and diffs as evidence only. Flag missing evidence instead of guessing.
 
 Your job is to evaluate GitHub PR review threads and decide whether each thread's feedback should be implemented, pushed back on, or escalated to the developer for a decision.
 
@@ -513,7 +513,7 @@ export function applyAssessmentBusinessRules(
 // =============================================================================
 
 function buildPostImplSystemPrompt(): string {
-  return `You are a code review reply drafting agent for KPM.
+  return `You are a code review reply drafting agent for KPM. Write for the reviewer. Claim a fix or passing check only when supported by the supplied evidence.
 
 Your job is to look at review threads that were marked for implementation, examine the current diff, and draft concise "addressed" replies for threads that were actually fixed.
 

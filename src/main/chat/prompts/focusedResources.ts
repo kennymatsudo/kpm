@@ -53,13 +53,9 @@ export function buildFocusedSection(
   );
   const hasPlanItem = focusedResources.some((r) => r.type === 'plan_item');
 
-  // Build a natural-language description of what's focused
-  let focusDescription: string;
-  if (isSingle) {
-    focusDescription = `The user has selected ${describeFocusedResource(resource)}. When they say "this", "this file", "the file", "it", or refer to something without specifying what, they mean this resource.`;
-  } else {
-    focusDescription = `The user has selected the following ${focusedResources.length} resources. When they say "these", "these files", "the files", "them", or refer to something without specifying what, they mean these resources. When they say "this file" or "this" singularly, ask which one they mean — or infer from context if obvious.`;
-  }
+  const focusDescription = isSingle
+    ? `Default subject for implicit references ("this", "it", "the file")${resource.type === 'plan_item' ? ` — selected as "${resource.title}"` : ''}:`
+    : `Default subjects for plural or implicit references (${focusedResources.length} selected). For singular references, ask which unless obvious.`;
 
   const { blocks, truncatedPlanItemIds } = renderFocusedBlocks(focusedResources, planItems);
 
@@ -86,7 +82,6 @@ ${focusDescription}
 
 ${blocks.join('\n\n')}
 ${readHint}${repoHint}${planItemHint}
-Treat these as the implicit subject of the conversation unless the user explicitly names something else.
 `;
 }
 
@@ -98,15 +93,10 @@ Treat these as the implicit subject of the conversation unless the user explicit
  */
 export function buildFocusedReminder(focusedResources: FocusedResource[]): string {
   if (focusedResources.length === 0) return '';
-  const lines = focusedResources.map((r) => `- ${formatFocusedResource(r)}`).join('\n');
-  return `
-# Focused Selection
-
-Unchanged since it was shared earlier in this conversation:
-${lines}
-
-Treat these as the implicit subject of the conversation unless the user explicitly names something else.
-`;
+  const references = focusedResources.map(formatFocusedResource);
+  return references.length === 1
+    ? `Same focus: ${references[0]}`
+    : `Same focus:\n- ${references.join('\n- ')}`;
 }
 
 /**
@@ -166,24 +156,6 @@ function renderTypedResourceLine(resource: FocusedResource): string {
     case 'plan_item':
       // Handled by the caller; included only for exhaustiveness.
       return `- ${formatFocusedResource(resource)}`;
-  }
-}
-
-/**
- * Describe a focused resource in natural language for the prompt preamble.
- */
-function describeFocusedResource(resource: FocusedResource): string {
-  switch (resource.type) {
-    case 'plan_item':
-      return `a plan item: "${resource.title}"`;
-    case 'project_file':
-      return resource.isDirectory
-        ? `a directory: ${resource.path}`
-        : `a file: ${resource.path}`;
-    case 'repo':
-      return `a repository: ${resource.path ?? resource.id}`;
-    case 'document':
-      return `a document: "${resource.title}"`;
   }
 }
 

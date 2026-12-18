@@ -519,7 +519,7 @@ describe('StreamingSessionService lifecycle regression coverage', () => {
 
     expect(mockSessionInstances).toHaveLength(1);
     expect(sentEvents.some((e) => e.channel === 'chat:session-deactivated')).toBe(false);
-    expect(session.sentMessages[1]).toContain('[Context: user is viewing the workspace]');
+    expect(session.sentMessages[1]).toContain('[Context: workspace]');
   });
 
   it('prefixes the sent message text with a view hint matching currentView', async () => {
@@ -532,7 +532,7 @@ describe('StreamingSessionService lifecycle regression coverage', () => {
     });
 
     const session = mockSessionInstances[0];
-    expect(session.sentMessages[0]).toBe('[Context: user is viewing the plan]\n\nhello');
+    expect(session.sentMessages[0]).toBe('[Context: plan]\n\nhello');
   });
 
   it('does not prefix a view hint for slash-command turns', async () => {
@@ -591,8 +591,7 @@ describe('StreamingSessionService lifecycle regression coverage', () => {
     await service.sendChatMessage('project-1', 'second', { chatSessionId: 'chat-1', choice: SONNET, focusedResources });
 
     expect(session.sentMessages[0]).toContain('Use the `Read` tool');
-    expect(session.sentMessages[1]).toContain('Unchanged since it was shared earlier');
-    expect(session.sentMessages[1]).toContain('- docs/csat.md');
+    expect(session.sentMessages[1]).toContain('Same focus: docs/csat.md');
     expect(session.sentMessages[1]).not.toContain('Use the `Read` tool');
   });
 
@@ -613,7 +612,7 @@ describe('StreamingSessionService lifecycle regression coverage', () => {
     });
 
     expect(session.sentMessages[1]).toContain('- File: docs/nps.md');
-    expect(session.sentMessages[1]).not.toContain('Unchanged since it was shared earlier');
+    expect(session.sentMessages[1]).not.toContain('Same focus:');
   });
 
   it('routes tool approval events only to their originating chat session', async () => {

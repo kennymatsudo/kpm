@@ -214,6 +214,7 @@ export function createActionRunnerService(deps: ActionRunnerDeps) {
         ? `You are running as a background action (${formatTrigger(action.trigger).toLowerCase()}).`
         : 'You are running as an action the user invoked.',
       mayPropose ? null : 'You cannot modify anything on this run — investigate and report only.',
+      'Run unattended. Check relevant sources before drawing conclusions. Finish independent work before replying. If a required source is unavailable, report the gap in the requested format instead of claiming nothing changed.',
       action.prompt,
       knownState || null,
       knownState

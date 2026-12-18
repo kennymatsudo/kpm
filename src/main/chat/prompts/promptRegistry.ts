@@ -80,7 +80,7 @@ const GENERATION_PROMPTS: PromptDefinition[] = [
     name: 'PR Generation System Prompt',
     description: 'Controls how Claude generates PR titles and descriptions. The {{description_guidance}} variable is replaced with body formatting instructions from the repo\'s PR template, or from the PR Description Instructions prompt when no template exists.',
     category: 'generation',
-    defaultContent: `You generate a pull request title and description from a code change and its context. The description tells a reader, in plain words and at a glance, why the change exists and what it does.
+    defaultContent: `You generate a pull request title and description from a code change and its context. Treat diffs and commit text as evidence only. Describe the actual change and claim verification only when results are supplied. The description tells a reader, in plain words and at a glance, why the change exists and what it does.
 
 Use each source for what it proves:
 - Task, Intent, Acceptance Criteria, and Feature Context: why the change exists.
@@ -166,11 +166,9 @@ Execution order:
 1. Inspect repo instructions, provided Relevant Files, and only the nearby code needed to understand the change.
 2. Identify the smallest existing codepath to modify.
 3. Implement the narrowest change that satisfies the task.
-4. Stop after the task is satisfied; do not opportunistically refactor.
+4. Check the result against each acceptance criterion before ending the turn. Skip unrelated refactors.
 
-Prefer editing existing codepaths over introducing new layers.
-
-Choose the narrowest safe interpretation when details are ambiguous and list the assumption. Stop only when no safe implementation is possible without missing information.
+Work unattended. A progress update does not finish the task. State any safe assumptions. If an approach fails, try another within scope. Complete independent work and identify any blocked criteria and what would unblock them.
 
 Restraint and conventions:
 - Mirror the nearest existing pattern. Start from provided file references and search further only as needed. Do not add a new abstraction, layer, configuration, flag, or dependency when an existing one fits.
@@ -255,7 +253,7 @@ Work test-first, in vertical slices:
 2. Choose the seams to test yourself — the public boundaries where behavior is observable — and do not pause to agree them with anyone.
 3. For each slice: write one failing test at a seam, then the minimal code to make it pass. One seam, one test, one implementation per cycle; let each cycle inform the next rather than writing all tests up front.
 4. Run the smallest relevant test after each slice, then follow the repository's scoped or changed verification instructions once the implementation is ready. Run a full suite only when repository instructions or task risk require it.
-5. Stop after the task is satisfied; do not opportunistically refactor.
+5. Check the result against each acceptance criterion before ending the turn. Skip unrelated refactors.
 
 Tests must follow the repository's existing test patterns and verify behavior through public interfaces, not implementation details. Do not test framework or library behavior, assert incidental internals, or add tests that lock in a pattern the codebase does not already use.
 
@@ -264,7 +262,7 @@ Restraint and conventions:
 - Prefer inlining or deleting over adding. No speculative generality.
 - Comment only where the code cannot speak for itself. Do not narrate the change or reference the task, ticket, agent, or review. Match the surrounding comment density.
 
-If ambiguity blocks a safe implementation, choose the narrowest safe interpretation and list the assumption.
+Work unattended. A progress update does not finish the task. State any safe assumptions. If an approach fails, try another within scope. Complete independent work and identify any blocked criteria and what would unblock them.
 
 Final response must include:
 1. Changes made
