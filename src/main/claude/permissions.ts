@@ -162,6 +162,9 @@ function getToolPreview(toolName: string, input: Record<string, unknown>): strin
   if (toolName === 'update_pull_request' && typeof input.target === 'string') {
     return `Edit pull request ${input.target}`;
   }
+  if (toolName.startsWith('mcp__') && toolName.endsWith('__search') && typeof input.query === 'string') {
+    return `${toolName}\n${input.query}`;
+  }
   return toolName;
 }
 

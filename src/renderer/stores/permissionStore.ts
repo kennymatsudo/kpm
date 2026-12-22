@@ -18,6 +18,7 @@ import type { PermissionRequest, PermissionAction } from '../../shared/types';
 import { respondToPermissionRequest } from '../services/permissionService';
 
 interface PermissionStore {
+  responses: Map<string, 'sending' | 'failed'>;
   pendingRequests: Map<string, PermissionRequest[]>;
   unscopedPendingRequests: PermissionRequest[];
   writeGrants: Map<string, boolean>;
@@ -27,10 +28,11 @@ interface PermissionStore {
   /** Drop a request main resolved without us (timeout, aborted turn). */
   settleRequest: (requestId: string) => void;
 
-  respond: (request: PermissionRequest, action: PermissionAction) => void;
+  respond: (request: PermissionRequest, action: PermissionAction) => Promise<void>;
 }
 
 export const usePermissionStore = create<PermissionStore>((set, get) => ({
+  responses: new Map(),
   pendingRequests: new Map(),
   unscopedPendingRequests: [],
   writeGrants: new Map(),
@@ -76,19 +78,26 @@ export const usePermissionStore = create<PermissionStore>((set, get) => ({
       if (unscopedPendingRequests.length !== state.unscopedPendingRequests.length) changed = true;
 
       if (!changed) return state;
-      return { pendingRequests, unscopedPendingRequests };
+      const responses = new Map(state.responses);
+      responses.delete(requestId);
+      return { pendingRequests, unscopedPendingRequests, responses };
     });
   },
 
-  respond: (request, action) => {
-    respondToPermissionRequest(request.requestId, request.projectId, action)
-      .then(() => {
-        get().settleRequest(request.requestId);
-      })
-      .catch((error: unknown) => {
-        console.error('[PermissionStore] Failed to send response:', error);
-        get().settleRequest(request.requestId);
-      });
+  respond: async (request, action) => {
+    const { requestId, projectId } = request;
+    if (get().responses.get(requestId) === 'sending') return;
+    set({ responses: new Map(get().responses).set(requestId, 'sending') });
+    try {
+      const result = await respondToPermissionRequest(requestId, projectId, action);
+      if (!result.success) throw new Error(result.error);
+      get().settleRequest(requestId);
+    } catch (error) {
+      console.error('[PermissionStore] Failed to send response:', error);
+      if (get().responses.has(requestId)) {
+        set({ responses: new Map(get().responses).set(requestId, 'failed') });
+      }
+    }
   },
 }));
 

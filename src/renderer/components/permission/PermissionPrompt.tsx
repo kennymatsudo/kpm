@@ -23,12 +23,19 @@ interface PermissionPromptProps {
 }
 
 export function PermissionPrompt({ chatSessionId }: PermissionPromptProps) {
-  const { pendingRequest, respond } = usePermissionStore(useShallow((state) => ({
-    pendingRequest: chatSessionId
-      ? state.pendingRequests.get(chatSessionId)?.[0] ?? null
-      : state.unscopedPendingRequests[0] ?? null,
-    respond: state.respond,
-  })));
+  const { pendingRequest, respond, status, count } = usePermissionStore(useShallow((state) => {
+    const queue = chatSessionId
+      ? state.pendingRequests.get(chatSessionId)
+      : state.unscopedPendingRequests;
+    const pendingRequest = queue?.[0];
+    return {
+      pendingRequest,
+      respond: state.respond,
+      status: pendingRequest && state.responses.get(pendingRequest.requestId),
+      count: queue?.length ?? 0,
+    };
+  }));
+  const sending = status === 'sending';
 
   if (!pendingRequest) {
     return null;
@@ -44,7 +51,7 @@ export function PermissionPrompt({ chatSessionId }: PermissionPromptProps) {
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
           e.preventDefault();
-          respond(pendingRequest, 'deny');
+          void respond(pendingRequest, 'deny');
         }
       }}
       className={`my-2 rounded-md overflow-hidden bg-surface-elevated ${
@@ -93,11 +100,16 @@ export function PermissionPrompt({ chatSessionId }: PermissionPromptProps) {
           </ul>
         )}
 
+        {count > 1 && <p className="mb-2 text-xs text-text-secondary">{count} requests pending</p>}
+        {status === 'failed' && (
+          <p role="alert" className="mb-2 text-sm text-danger">Couldn’t confirm your response. Try again.</p>
+        )}
         <div className="flex items-center gap-2 flex-wrap">
-          <button autoFocus onClick={() => respond(pendingRequest, 'deny')} className={mutedButton}>
+          {sending && <span role="status" className="text-sm text-text-secondary">Sending…</span>}
+          <button key={pendingRequest.requestId} disabled={sending} autoFocus onClick={() => void respond(pendingRequest, 'deny')} className={mutedButton}>
             {isWriteAccess ? "Don't allow" : 'Decline'}
           </button>
-          <button onClick={() => respond(pendingRequest, 'allow')} className="btn btn-primary">
+          <button disabled={sending} onClick={() => void respond(pendingRequest, 'allow')} className="btn btn-primary">
             {isWriteAccess ? 'Always allow in this project' : 'Accept'}
           </button>
         </div>

@@ -4,7 +4,7 @@ import { selectUnseenRequests, usePermissionStore } from './permissionStore';
 import { respondToPermissionRequest } from '../services/permissionService';
 
 vi.mock('../services/permissionService', () => ({
-  respondToPermissionRequest: vi.fn().mockResolvedValue(undefined),
+  respondToPermissionRequest: vi.fn().mockResolvedValue({ success: true }),
 }));
 
 function request(
@@ -49,13 +49,30 @@ describe('permissionStore', () => {
     usePermissionStore.getState().enqueueRequest(second);
     usePermissionStore.getState().enqueueRequest(other);
 
-    usePermissionStore.getState().respond(first, 'allow');
+    void usePermissionStore.getState().respond(first, 'allow');
 
     await vi.waitFor(() => {
       expect(usePermissionStore.getState().pendingRequests.get('chat-1')?.[0]?.requestId).toBe('request-2');
     });
     expect(usePermissionStore.getState().pendingRequests.get('chat-2')?.[0]?.requestId).toBe('request-3');
     expect(respondToPermissionRequest).toHaveBeenCalledWith('request-1', 'project-1', 'allow');
+  });
+
+  it('blocks duplicate responses and keeps failed requests available for retry', async () => {
+    const first = request('request-1', 'chat-1');
+    const store = usePermissionStore.getState;
+    store().enqueueRequest(first);
+    vi.mocked(respondToPermissionRequest).mockResolvedValueOnce({ success: false });
+    const sending = store().respond(first, 'allow');
+    void store().respond(first, 'deny');
+    expect(store().responses.get(first.requestId)).toBe('sending');
+    expect(respondToPermissionRequest).toHaveBeenCalledTimes(1);
+    await sending;
+    expect(store().responses.get(first.requestId)).toBe('failed');
+    expect(store().pendingRequests.get('chat-1')).toEqual([first]);
+    await store().respond(first, 'allow');
+    expect(store().responses.size).toBe(0);
+    expect(store().pendingRequests.size).toBe(0);
   });
 
   it('drops a request main gave up on without an answer', () => {
