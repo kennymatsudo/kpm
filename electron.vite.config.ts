@@ -115,6 +115,8 @@ export default defineConfig({
     }
   },
   renderer: {
+    // A second dev server on a fallback port can invalidate the live renderer cache.
+    server: { strictPort: true },
     root: resolve(__dirname, 'src/renderer'),
     define: {
       __APP_VERSION__: JSON.stringify(pkgVersion)
