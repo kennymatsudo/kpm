@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Modal, ModalHeader } from '../ui/Modal';
 import { MotionButton } from '../ui/MotionButton';
 import { formatFileSize } from '../../utils/image';
@@ -18,37 +18,31 @@ export function ImageViewerModal({
   dataUrl,
   fileSize,
 }: ImageViewerModalProps) {
-  const [zoom, setZoom] = useState(1);
+  const [manualZoom, setManualZoom] = useState<number | null>(null);
+  const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
-  const imageRef = useRef<HTMLImageElement>(null);
-
-  // Reset zoom when modal opens
-  useEffect(() => {
-    if (isOpen) {
-      setZoom(1);
-      setNaturalSize(null);
-    }
-  }, [isOpen]);
-
-  const handleImageLoad = useCallback(() => {
-    if (imageRef.current) {
-      setNaturalSize({
-        width: imageRef.current.naturalWidth,
-        height: imageRef.current.naturalHeight,
-      });
-    }
+  const viewportRef = useCallback((node: HTMLDivElement | null) => {
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => setViewport(entry.contentRect));
+    observer.observe(node);
+    return () => observer.disconnect();
   }, []);
+
+  const fit = naturalSize && viewport.width && viewport.height
+    ? Math.min(1, viewport.width / naturalSize.width, viewport.height / naturalSize.height)
+    : 1;
+  const zoom = manualZoom ?? fit;
 
   const handleZoomIn = useCallback(() => {
-    setZoom((z) => Math.min(z * 1.25, 4));
-  }, []);
+    setManualZoom((z) => Math.min((z ?? fit) * 1.25, 4));
+  }, [fit]);
 
   const handleZoomOut = useCallback(() => {
-    setZoom((z) => Math.max(z / 1.25, 0.25));
-  }, []);
+    setManualZoom((z) => Math.max((z ?? fit) / 1.25, Math.min(fit, 0.25)));
+  }, [fit]);
 
   const handleResetZoom = useCallback(() => {
-    setZoom(1);
+    setManualZoom(null);
   }, []);
 
   // Keyboard shortcuts
@@ -77,6 +71,7 @@ export function ImageViewerModal({
       isOpen={isOpen}
       onClose={onClose}
       size="full"
+      className="h-full"
       aria-labelledby="image-viewer-title"
     >
       <div className="flex min-h-0 flex-1 flex-col">
@@ -147,18 +142,17 @@ export function ImageViewerModal({
         </div>
 
         {/* Image container */}
-        <div className="min-h-0 flex-1 overflow-auto bg-surface-2 p-4">
-          <div className="min-h-full flex items-center justify-center">
+        <div className="min-h-0 flex-1 bg-surface-2 p-4">
+          <div ref={viewportRef} className="flex h-full overflow-auto">
             <img
-              ref={imageRef}
               src={dataUrl}
               alt={filename}
-              onLoad={handleImageLoad}
-              className="max-w-none transition-transform duration-150"
-              style={{
-                transform: `scale(${zoom})`,
-                transformOrigin: 'center center',
-              }}
+              onLoad={({ currentTarget }) => setNaturalSize({
+                width: currentTarget.naturalWidth,
+                height: currentTarget.naturalHeight,
+              })}
+              className="m-auto h-auto max-w-none shrink-0"
+              style={{ width: naturalSize && viewport.width ? naturalSize.width * zoom : 0 }}
               draggable={false}
             />
           </div>

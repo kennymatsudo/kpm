@@ -655,17 +655,12 @@ button:focus-visible {
   margin-bottom: 1.25em;
 }
 
-/* `word-break: break-word` on the message lets a table cell break between any
-   two letters, so auto layout sizes every column down to one character and
-   short columns ("Now", "In review") stack a few letters per line. Cells wrap
-   at spaces instead; only a URL, which has none, may still break anywhere. */
+/* Let long identifiers shrink with the chat pane. Keep short columns
+   readable without forcing the entire conversation wider. */
 .chat-message-content .prose :where(th, td):not(:where([class~="not-prose"] *)) {
   word-break: normal;
-  overflow-wrap: break-word;
-}
-
-.chat-message-content .prose :where(th, td) :where(a):not(:where([class~="not-prose"] *)) {
   overflow-wrap: anywhere;
+  min-width: min(6ch, 10%);
 }
 
 /* The base rule marks a quote with a 2px line at 8% white, which against this
