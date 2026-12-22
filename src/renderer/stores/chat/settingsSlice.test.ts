@@ -52,6 +52,7 @@ describe('settingsSlice', () => {
     const store = createTestStore();
     store.setState({
       persistedProjectId: 'project-a',
+      model: 'sonnet',
       sessions: new Map([['chat-a', { ...createInitialPerSessionState(1), choice }]]),
     });
 

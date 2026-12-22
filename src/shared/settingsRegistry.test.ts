@@ -51,9 +51,9 @@ describe('settings registry codecs', () => {
       expect(def.decode('opus')).toBe('opus');
       expect(def.decode('sonnet')).toBe('sonnet');
     });
-    it('folds unknown to the default sonnet', () => {
-      expect(def.decode(null)).toBe('sonnet');
-      expect(def.decode('haiku')).toBe('sonnet');
+    it('folds unknown to the default opus', () => {
+      expect(def.decode(null)).toBe('opus');
+      expect(def.decode('haiku')).toBe('opus');
     });
   });
 

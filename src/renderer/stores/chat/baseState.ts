@@ -1,3 +1,4 @@
+import { SETTINGS } from '../../../shared/settingsRegistry';
 import type { PerSessionState, ChatState } from './types';
 import { DEFAULT_CODEX_CHAT_MODEL } from '../../../shared/types';
 import { createIdleStreamingCluster } from './chatStreamReducer';
@@ -36,7 +37,7 @@ export const createInitialChatState = (): Pick<ChatState,
   sessions: new Map(),
   activeSessionIds: new Set(),
   viewedSessionId: null,
-  model: 'sonnet',
+  model: SETTINGS.chatModel.decode(null),
   provider: 'claude',
   codexModel: DEFAULT_CODEX_CHAT_MODEL,
   piProviderModel: undefined,

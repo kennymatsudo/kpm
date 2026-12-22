@@ -143,7 +143,7 @@ export const SETTINGS = {
     DEFAULT_CHAT_APPROVAL_MODE
   ),
   chatProvider: enumSetting<ChatProvider>('chat_provider', CHAT_PROVIDERS, DEFAULT_CHAT_PROVIDER),
-  chatModel: enumSetting<ClaudeModel>('chat_model', ['opus', 'sonnet'], 'sonnet'),
+  chatModel: enumSetting<ClaudeModel>('chat_model', ['opus', 'sonnet'], 'opus'),
   chatCodexModel,
   chatPiProviderModel,
   chatPiAckUnsafeProviders,
